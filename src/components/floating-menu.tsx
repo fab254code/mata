@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Headphones, MessageSquare, Settings as SettingsIcon, ShoppingBag, User } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
@@ -15,21 +16,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMenuSafe } from './menu-context';
 
 const { width: WINDOW_WIDTH } = Dimensions.get('window');
-const PANEL_WIDTH = Math.min(360, Math.round(WINDOW_WIDTH * 0.78));
+const PANEL_WIDTH = Math.min(200, WINDOW_WIDTH - 56);
 
 export default function FloatingMenu() {
   const insets = useSafeAreaInsets();
   const safeTop = (insets && typeof insets.top === 'number') ? insets.top : 0;
-  const safeBottom = (insets && typeof insets.bottom === 'number') ? insets.bottom : 0;
   const menuCtx = useMenuSafe();
   const [localOpen, setLocalOpen] = useState(false);
   const open = menuCtx ? menuCtx.open : localOpen;
   const setOpen = menuCtx ? menuCtx.setOpen : setLocalOpen;
   const anim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    console.log('FloatingMenu mounted, insets:', insets, 'menuCtx?', Boolean(menuCtx));
-  }, []);
 
   useEffect(() => {
     Animated.timing(anim, {
@@ -40,10 +36,9 @@ export default function FloatingMenu() {
     }).start();
   }, [open, anim]);
 
-  const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [PANEL_WIDTH + 28, 0] });
+  const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [-PANEL_WIDTH - 28, 0] });
   const overlayOpacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.36] });
   const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] });
-  const rotate = anim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '45deg'] });
 
   const router = useRouter();
 
@@ -83,12 +78,17 @@ export default function FloatingMenu() {
           styles.panelWrap,
           {
             transform: [{ translateX }, { scale }],
-            right: 16,
+            left: 16,
             top: safeTop + 72,
           },
         ]}
       >
-        <View style={styles.panel}>
+        <LinearGradient
+          colors={['#190A2F', '#4C1D95', '#D946EF']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.panel}
+        >
           <View style={styles.headerRow}>
             <View style={styles.titleWrap}>
               <Text style={styles.title}>Menu</Text>
@@ -120,13 +120,7 @@ export default function FloatingMenu() {
               <Text style={styles.tertiaryText}>Help</Text>
             </TouchableOpacity>
           </View>
-        </View>
-      </Animated.View>
-
-      <Animated.View style={[styles.fabWrap, { right: 16, bottom: 16 + safeBottom, transform: [{ rotate }] }]}> 
-        <TouchableOpacity accessibilityLabel="Open menu" activeOpacity={0.85} onPress={() => setOpen((s) => !s)} style={styles.fab}>
-          <Text style={styles.fabIcon}>{open ? '✕' : '☰'}</Text>
-        </TouchableOpacity>
+        </LinearGradient>
       </Animated.View>
     </>
   );
@@ -148,14 +142,14 @@ const styles = StyleSheet.create({
     zIndex: 60,
   },
   panel: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 20,
+    padding: 16,
     shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 12,
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 16,
+    overflow: 'hidden',
   },
   headerRow: {
     flexDirection: 'row',
@@ -163,47 +157,30 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   titleWrap: { flex: 1 },
-  title: { fontSize: 16, fontWeight: '700', color: '#111' },
-  subtitle: { fontSize: 12, color: '#666', marginTop: 2 },
-  dot: { width: 8, height: 8, borderRadius: 8, backgroundColor: '#f4a261' },
+  title: { fontSize: 16, fontWeight: '700', color: '#FFF' },
+  subtitle: { fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
+  dot: { width: 8, height: 8, borderRadius: 8, backgroundColor: '#F4A261' },
   item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10 },
   itemIconWrap: {
     width: 44,
     height: 44,
-    borderRadius: 10,
-    backgroundColor: '#fff5f0',
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.14)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
     shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
     elevation: 4,
   },
   itemIcon: { fontSize: 20 },
   itemTextWrap: { flex: 1 },
-  itemLabel: { fontSize: 15, fontWeight: '600', color: '#111' },
-  itemSub: { fontSize: 12, color: '#666', marginTop: 2 },
+  itemLabel: { fontSize: 15, fontWeight: '600', color: '#FFF' },
+  itemSub: { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
   footerRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   secondaryButton: { paddingVertical: 8, paddingHorizontal: 12 },
   secondaryText: { color: '#e76f51', fontWeight: '600' },
   tertiaryButton: { paddingVertical: 8, paddingHorizontal: 12 },
   tertiaryText: { color: '#666' },
-  fabWrap: {
-    position: 'absolute',
-    zIndex: 80,
-  },
-  fab: {
-    width: 58,
-    height: 58,
-    borderRadius: 999,
-    backgroundColor: '#111',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 10,
-  },
-  fabIcon: { color: '#fff', fontSize: 22, fontWeight: '700' },
 });

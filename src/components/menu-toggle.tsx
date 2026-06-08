@@ -3,12 +3,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMenu } from './menu-context';
 
 export default function MenuToggle({ style }: { style?: any }) {
-  const { toggle } = useMenu();
+  const { toggle, open } = useMenu();
   const insets = useSafeAreaInsets();
   return (
     <View style={[{ paddingTop: insets.top }, style]}> 
       <Pressable onPress={toggle} style={styles.bubble}>
-        <Text style={styles.icon}>☰</Text>
+        <Text style={styles.icon}>{open ? '✕' : '☰'}</Text>
       </Pressable>
     </View>
   );
@@ -16,7 +16,7 @@ export default function MenuToggle({ style }: { style?: any }) {
 
 const styles = StyleSheet.create({
   bubble: {
-    width: 56,
+    width: 50,
     height: 56,
     borderRadius: 28,
     backgroundColor: 'rgba(255,255,255,0.06)',

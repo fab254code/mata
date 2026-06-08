@@ -1,4 +1,3 @@
-import MenuToggle from '@/components/menu-toggle';
 import { CATEGORIES, HERO_SLIDES, MOCK_PRODUCTS } from '@/mockData';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Heart, Search, SlidersHorizontal, Sparkles } from 'lucide-react-native';
@@ -62,7 +61,6 @@ export default function HomePage() {
 
       {/* Floating search button: fixed to screen and respects safe area */}
       <View style={[styles.floatingTopRow, { top: insets.top + 10 }]}> 
-        <MenuToggle style={{ flex: 1, alignItems: 'flex-start' }} />
         <Pressable style={styles.searchBubble}>
           <Search color="#FFF" size={20} />
         </Pressable>

@@ -1,18 +1,19 @@
+import MenuToggle from '@/components/menu-toggle';
 import { CATEGORIES, HERO_SLIDES, MOCK_PRODUCTS } from '@/mockData';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Heart, Search, SlidersHorizontal, Sparkles } from 'lucide-react-native';
 import { MotiView } from 'moti';
 import { useMemo, useRef, useState } from 'react';
 import {
-  FlatList,
-  Image,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
+    FlatList,
+    Image,
+    Pressable,
+    ScrollView,
+    StatusBar,
+    StyleSheet,
+    Text,
+    useWindowDimensions,
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,7 +23,8 @@ export default function HomePage() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const heroHeight = height;
-  const productCardWidth = width * PRODUCT_CARD_WIDTH_FACTOR;
+  const HORIZONTAL_GAP = 12;
+  const productCardWidth = (width - insets.left - insets.right - 40 - HORIZONTAL_GAP) / 2;
 
   const [activeFilter, setActiveFilter] = useState('All');
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -55,10 +57,23 @@ export default function HomePage() {
   };
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}> 
+    <View style={[styles.container, { paddingLeft: insets.left, paddingRight: insets.right }]}> 
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      {/* Floating search button: fixed to screen and respects safe area */}
+      <View style={[styles.floatingTopRow, { top: insets.top + 10 }]}> 
+        <MenuToggle style={{ flex: 1, alignItems: 'flex-start' }} />
+        <Pressable style={styles.searchBubble}>
+          <Search color="#FFF" size={20} />
+        </Pressable>
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={{ flex: 1 }}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ flexGrow: 1, paddingTop: 0, paddingBottom: insets.bottom + 20 }}
+      >
 
         {/* 🔥 FULLSCREEN HERO */}
         <View style={{ height: heroHeight, marginTop: -insets.top }}>
@@ -99,12 +114,7 @@ export default function HomePage() {
                   style={StyleSheet.absoluteFill}
                 />
 
-                {/* 🔥 TOP BAR */}
-                <View style={[styles.heroTopRow, { top: insets.top + 10 }]}>
-                  <Pressable style={styles.searchBubble}>
-                    <Search color="#FFF" size={20} />
-                  </Pressable>
-                </View>
+                {/* Top bar removed from slides — search button now floats above content */}
 
                 {/* 🔥 TEXT CONTENT */}
                 <MotiView
@@ -179,7 +189,7 @@ export default function HomePage() {
               from={{ opacity: 0, translateY: 30 }}
               animate={{ opacity: 1, translateY: 0 }}
               transition={{ delay: index * 70 }}
-              style={[styles.productCard, { width: productCardWidth }]}
+              style={[styles.productCard, { width: productCardWidth, marginRight: index % 2 === 0 ? HORIZONTAL_GAP : 0 }]}
             >
               <Image source={{ uri: product.image }} style={styles.productImage} />
 
@@ -288,6 +298,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
 
+  floatingTopRow: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    zIndex: 20,
+    elevation: 20,
+  },
+
   dot: {
     width: 8,
     height: 8,
@@ -333,7 +353,7 @@ const styles = StyleSheet.create({
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     padding: 20,
   },
 
@@ -341,6 +361,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#111',
     borderRadius: 20,
     marginBottom: 16,
+    marginRight: 12,
     overflow: 'hidden',
   },
 
